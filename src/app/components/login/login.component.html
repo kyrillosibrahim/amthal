@@ -1,0 +1,30 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="logo">
+      <h1>اختبارات سفر الأمثال</h1>
+      <p>للأطفال</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="name">اكتب اسمك</label>
+        <input
+          type="text"
+          id="name"
+          [(ngModel)]="playerName"
+          name="playerName"
+          placeholder="اسمك هنا..."
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <button type="submit" class="btn-start">
+        ابدأ الاختبار
+      </button>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,56 @@
+<div class="results-container" *ngIf="chapter">
+  <header class="results-header">
+    <h1>نتائج {{ chapter.name }}</h1>
+  </header>
+
+  <main class="results-content">
+    <!-- Player Score Card -->
+    <div class="score-card" *ngIf="playerResult">
+      <div class="score-circle" [class.excellent]="getScorePercentage() >= 80"
+                                [class.good]="getScorePercentage() >= 60 && getScorePercentage() < 80"
+                                [class.average]="getScorePercentage() < 60">
+        <span class="score-number">{{ playerResult.score }}</span>
+        <span class="score-total">/ {{ playerResult.totalQuestions }}</span>
+      </div>
+      <div class="score-details">
+        <h2>{{ getScoreMessage() }}</h2>
+        <p class="rank-text">ترتيبك: {{ getRankSuffix(playerRank) }}</p>
+        <p class="percentage">{{ getScorePercentage() }}%</p>
+      </div>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="leaderboard-section">
+      <h2>جدول الترتيب</h2>
+
+      <div class="leaderboard-table" *ngIf="leaderboard.length > 0; else noResults">
+        <div class="leaderboard-row header">
+          <span class="rank-col">الترتيب</span>
+          <span class="name-col">الاسم</span>
+          <span class="score-col">النتيجة</span>
+        </div>
+
+        <div class="leaderboard-row"
+             *ngFor="let result of leaderboard; let i = index"
+             [class.current-player]="isCurrentPlayer(result)"
+             [class.top-three]="i < 3">
+          <span class="rank-col">
+            <span class="rank-badge" [class.gold]="i === 0" [class.silver]="i === 1" [class.bronze]="i === 2">
+              {{ i + 1 }}
+            </span>
+          </span>
+          <span class="name-col">{{ result.playerName }}</span>
+          <span class="score-col">{{ result.score }}/{{ result.totalQuestions }}</span>
+        </div>
+      </div>
+
+      <ng-template #noResults>
+        <p class="no-results">لا توجد نتائج بعد</p>
+      </ng-template>
+    </div>
+
+    <button class="btn-home" (click)="goHome()">
+      العودة للصفحة الرئيسية
+    </button>
+  </main>
+</div>

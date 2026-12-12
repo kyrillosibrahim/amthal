@@ -1,0 +1,46 @@
+<div class="home-container">
+  <header class="header">
+    <div class="header-content">
+      <h1>مرحباً {{ player?.name }}</h1>
+      <button class="btn-logout" (click)="logout()">تسجيل خروج</button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <h2>اختبارات سفر الأمثال</h2>
+
+    <div class="chapters-container" *ngIf="chapters.length > 0; else noChapters">
+      <div class="chapter-card" *ngFor="let chapter of chapters"
+           [class.completed]="isChapterCompleted(chapter.id)">
+        <div class="chapter-info">
+          <span class="day-badge">{{ chapter.day }}</span>
+          <h3>{{ chapter.name }}</h3>
+          <p class="questions-count">{{ chapter.questions.length }} أسئلة</p>
+        </div>
+
+        <div class="chapter-actions">
+          <button
+            class="btn-start-quiz"
+            *ngIf="!isChapterCompleted(chapter.id)"
+            (click)="startQuiz(chapter.id)">
+            ابدأ الاختبار
+          </button>
+
+          <div *ngIf="isChapterCompleted(chapter.id)" class="completed-actions">
+            <span class="completed-badge">مكتمل</span>
+            <button class="btn-results" (click)="viewResults(chapter.id)">
+              عرض الترتيب
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noChapters>
+      <div class="no-chapters">
+        <p>لا توجد اختبارات متاحة حالياً</p>
+        <p class="sub-text">انتظر حتى يتم إضافة الاختبارات</p>
+      </div>
+    </ng-template>
+  </main>
+</div>

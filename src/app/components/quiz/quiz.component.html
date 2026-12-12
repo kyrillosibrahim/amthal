@@ -1,0 +1,46 @@
+<div class="quiz-container" *ngIf="chapter">
+  <header class="quiz-header">
+    <button class="btn-back" (click)="goBack()">رجوع</button>
+    <h1>{{ chapter.name }}</h1>
+    <div class="progress">
+      {{ getAnsweredCount() }}/{{ chapter.questions.length }}
+    </div>
+  </header>
+
+  <main class="quiz-content">
+    <div class="questions-list">
+      <div class="question-card" *ngFor="let question of chapter.questions; let i = index">
+        <div class="question-number">{{ i + 1 }}</div>
+        <div class="question-text">{{ question.text }}</div>
+
+        <div class="options-list">
+          <button
+            *ngFor="let option of question.options; let j = index"
+            class="option-btn"
+            [class.selected]="isSelected(question.id, j)"
+            (click)="selectAnswer(question.id, j)"
+            [disabled]="submitted">
+            <span class="option-label">{{ getOptionLabel(j) }}</span>
+            <span class="option-text">{{ option }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div class="submit-section">
+      <p class="progress-text" *ngIf="!allAnswered()">
+        أجبت على {{ getAnsweredCount() }} من {{ chapter.questions.length }} أسئلة
+      </p>
+      <button
+        class="btn-submit"
+        (click)="submitQuiz()"
+        [disabled]="submitted">
+        إرسال الإجابات
+      </button>
+    </div>
+  </main>
+</div>

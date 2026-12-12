@@ -1,0 +1,185 @@
+<div class="admin-container">
+  <!-- Login Form -->
+  <div class="login-section" *ngIf="!isLoggedIn">
+    <div class="login-card">
+      <h1>لوحة التحكم</h1>
+      <p>من فضلك أدخل كلمة المرور</p>
+
+      <form (ngSubmit)="login()">
+        <input
+          type="password"
+          [(ngModel)]="password"
+          name="password"
+          placeholder="كلمة المرور"
+          class="password-input"
+        >
+
+        <div class="error-message" *ngIf="errorMessage">
+          {{ errorMessage }}
+        </div>
+
+        <button type="submit" class="btn-login">دخول</button>
+      </form>
+
+      <button class="btn-back-home" (click)="goBack()">العودة للتسجيل</button>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div class="admin-panel" *ngIf="isLoggedIn">
+    <header class="admin-header">
+      <h1>لوحة التحكم</h1>
+      <button class="btn-logout" (click)="logout()">خروج</button>
+    </header>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'chapters'"
+        (click)="activeTab = 'chapters'">
+        الإصحاحات
+      </button>
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'results'"
+        (click)="activeTab = 'results'">
+        النتائج
+      </button>
+    </div>
+
+    <!-- Chapters Tab -->
+    <div class="tab-content" *ngIf="activeTab === 'chapters'">
+      <div class="chapters-grid">
+        <!-- Chapters List -->
+        <div class="chapters-list">
+          <h2>الإصحاحات</h2>
+          <div class="chapter-item"
+               *ngFor="let chapter of chapters"
+               [class.selected]="selectedChapter?.id === chapter.id"
+               [class.active]="chapter.isActive">
+            <div class="chapter-info" (click)="selectChapter(chapter)">
+              <span class="chapter-name">{{ chapter.name }}</span>
+              <span class="questions-count">{{ chapter.questions.length }} سؤال</span>
+            </div>
+            <label class="toggle-switch">
+              <input
+                type="checkbox"
+                [checked]="chapter.isActive"
+                (change)="toggleChapterActive(chapter)">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Chapter Details -->
+        <div class="chapter-details" *ngIf="selectedChapter">
+          <div class="details-header">
+            <h2>{{ selectedChapter.name }}</h2>
+            <button class="btn-add" (click)="openQuestionForm()">
+              إضافة سؤال
+            </button>
+          </div>
+
+          <!-- Questions List -->
+          <div class="questions-list" *ngIf="selectedChapter.questions.length > 0; else noQuestions">
+            <div class="question-item" *ngFor="let question of selectedChapter.questions; let i = index">
+              <div class="question-header">
+                <span class="q-number">{{ i + 1 }}</span>
+                <button class="btn-delete" (click)="deleteQuestion(question.id)">حذف</button>
+              </div>
+              <p class="q-text">{{ question.text }}</p>
+              <div class="q-options">
+                <div class="q-option"
+                     *ngFor="let option of question.options; let j = index"
+                     [class.correct]="j === question.correctAnswer">
+                  <span class="option-label">{{ getOptionLabel(j) }}</span>
+                  {{ option }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <ng-template #noQuestions>
+            <p class="no-data">لا توجد أسئلة في هذا الإصحاح</p>
+          </ng-template>
+
+          <!-- Add Question Form -->
+          <div class="question-form" *ngIf="showQuestionForm">
+            <div class="form-overlay" (click)="closeQuestionForm()"></div>
+            <div class="form-content">
+              <h3>إضافة سؤال جديد</h3>
+
+              <div class="form-group">
+                <label>نص السؤال</label>
+                <textarea
+                  [(ngModel)]="newQuestion.text"
+                  placeholder="اكتب السؤال هنا..."
+                  rows="3"
+                ></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>الخيارات</label>
+                <div class="options-inputs">
+                  <div class="option-input" *ngFor="let option of newQuestion.options; let i = index">
+                    <span class="option-label">{{ getOptionLabel(i) }}</span>
+                    <input
+                      type="text"
+                      [(ngModel)]="newQuestion.options[i]"
+                      placeholder="الخيار {{ getOptionLabel(i) }}"
+                    >
+                    <label class="correct-checkbox">
+                      <input
+                        type="radio"
+                        name="correctAnswer"
+                        [value]="i"
+                        [(ngModel)]="newQuestion.correctAnswer"
+                      >
+                      صحيح
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="error-message" *ngIf="errorMessage">
+                {{ errorMessage }}
+              </div>
+
+              <div class="form-actions">
+                <button class="btn-cancel" (click)="closeQuestionForm()">إلغاء</button>
+                <button class="btn-save" (click)="addQuestion()">حفظ السؤال</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="no-selection" *ngIf="!selectedChapter">
+          <p>اختر إصحاحاً لعرض الأسئلة</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Tab -->
+    <div class="tab-content" *ngIf="activeTab === 'results'">
+      <h2>جميع النتائج</h2>
+
+      <div class="results-table" *ngIf="allResults.length > 0; else noResults">
+        <div class="table-header">
+          <span>الاسم</span>
+          <span>الإصحاح</span>
+          <span>النتيجة</span>
+        </div>
+        <div class="table-row" *ngFor="let result of allResults">
+          <span>{{ result.playerName }}</span>
+          <span>{{ getChapterName(result.chapterId) }}</span>
+          <span>{{ result.score }}/{{ result.totalQuestions }}</span>
+        </div>
+      </div>
+
+      <ng-template #noResults>
+        <p class="no-data">لا توجد نتائج بعد</p>
+      </ng-template>
+    </div>
+  </div>
+</div>
